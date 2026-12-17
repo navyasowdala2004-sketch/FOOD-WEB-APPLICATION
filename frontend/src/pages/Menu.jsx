@@ -4,43 +4,56 @@ import { useLocation } from "react-router-dom";
 import axios from "axios";
 import SearchBar from "../components/SearchBar";
 import FoodCard from "../components/FoodCard";
+import { featuredFoods } from "../data/featuredFoods";
 
-function Menu() {
+function MenuContent({ initialSearchTerm }) {
   const [foods, setFoods] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
-
-  const location = useLocation();
+  const [searchTerm, setSearchTerm] = useState(initialSearchTerm);
 
   useEffect(() => {
+    let isActive = true;
+
+    const fetchFoods = async () => {
+      try {
+        const API =
+          import.meta.env.DEV &&
+          window.location.hostname.includes("localhost")
+            ? "http://localhost:5000/api"
+            : import.meta.env.VITE_API_URL ||
+              "http://localhost:5000/api";
+
+        const res = await axios.get(`${API}/foods`);
+        const data = Array.isArray(res.data) ? res.data : res.data.foods || [];
+        const existingNames = new Set(
+          data.map((food) => food.name?.trim().toLowerCase())
+        );
+
+        if (isActive) {
+          setFoods([
+            ...data,
+            ...featuredFoods.filter(
+              (food) => !existingNames.has(food.name.toLowerCase())
+            ),
+          ]);
+        }
+      } catch (error) {
+        console.error("Food fetching error:", error);
+        if (isActive) {
+          setFoods(featuredFoods);
+        }
+      } finally {
+        if (isActive) {
+          setLoading(false);
+        }
+      }
+    };
+
     fetchFoods();
+    return () => {
+      isActive = false;
+    };
   }, []);
-
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    setSearchTerm(params.get("search") || "");
-  }, [location.search]);
-
-  const fetchFoods = async () => {
-    try {
-      const API =
-        import.meta.env.DEV &&
-        window.location.hostname.includes("localhost")
-          ? "http://localhost:5000/api"
-          : import.meta.env.VITE_API_URL ||
-            "http://localhost:5000/api";
-
-      const res = await axios.get(`${API}/foods`);
-      const data = res.data;
-
-      setFoods(Array.isArray(data) ? data : data.foods || []);
-    } catch (error) {
-      console.error("Food fetching error:", error);
-      setFoods([]);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const filteredFoods = foods.filter((food) =>
     food.name?.toLowerCase().includes(searchTerm.trim().toLowerCase())
@@ -83,6 +96,19 @@ function Menu() {
         </div>
       )}
     </div>
+  );
+}
+
+function Menu() {
+  const location = useLocation();
+  const initialSearchTerm =
+    new URLSearchParams(location.search).get("search") || "";
+
+  return (
+    <MenuContent
+      key={location.search}
+      initialSearchTerm={initialSearchTerm}
+    />
   );
 }
 

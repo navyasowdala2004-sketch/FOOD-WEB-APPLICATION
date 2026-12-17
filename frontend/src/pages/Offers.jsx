@@ -1,58 +1,56 @@
+import { useCart } from "../context/CartContext";
+import { useNavigate } from "react-router-dom";
+import { foodOffers } from "../data/offers";
+
 function Offers() {
-  const offers = [
-    {
-      id: 1,
-      title: "50% OFF Burger",
-      image:
-        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd",
-      code: "BURGER50",
-    },
-    {
-      id: 2,
-      title: "Buy 1 Get 1 Pizza",
-      image:
-        "https://images.unsplash.com/photo-1513104890138-7c749659a591",
-      code: "PIZZAFREE",
-    },
-    {
-      id: 3,
-      title: "Free Delivery",
-      image:
-        "https://images.unsplash.com/photo-1589302168068-964664d93dc0",
-      code: "FREEDEL",
-    },
-  ];
+  const { cartItems } = useCart();
+  const navigate = useNavigate();
+  const foodSubtotal = cartItems.reduce(
+    (total, item) => total + item.price * item.quantity,
+    0
+  );
 
   return (
     <div className="offers-page">
-      <h1>🔥 Today's Special Offers</h1>
+      <h1>Today's Delicious Deals</h1>
+      <p className="offers-intro">
+        Offers unlock when your food subtotal reaches the minimum spend.
+        Your current food subtotal is ₹{foodSubtotal.toFixed(2)}.
+      </p>
 
       <div className="offers-grid">
-        {offers.map((offer) => (
-          <div
-            key={offer.id}
-            className="offer-card"
-          >
-            <img
-              src={offer.image}
-              alt={offer.title}
-            />
+        {foodOffers.map((offer) => {
+          const eligible = foodSubtotal >= offer.minimumFoodSubtotal;
 
-            <h2>{offer.title}</h2>
-
-            <p>
-              Coupon Code:
-              <strong>
-                {" "}
-                {offer.code}
-              </strong>
-            </p>
-
-            <button>
-              Claim Offer
-            </button>
-          </div>
-        ))}
+          return (
+            <div key={offer.code} className="offer-card">
+              <img src={offer.image} alt="" />
+              <div className="offer-card-content">
+                <span className="offer-badge">
+                  {offer.discountPercent
+                    ? `${offer.discountPercent}% OFF`
+                    : `₹${offer.discountAmount} OFF`}
+                </span>
+                <h2>{offer.title}</h2>
+                <p>{offer.description}</p>
+                <p className="offer-minimum">
+                  Minimum food subtotal: ₹{offer.minimumFoodSubtotal}
+                </p>
+                <p className={eligible ? "offer-eligibility eligible" : "offer-eligibility"}>
+                  {eligible
+                    ? "Available on your cart"
+                    : `Add ₹${(offer.minimumFoodSubtotal - foodSubtotal).toFixed(2)} more in food`}
+                </p>
+                <p className="offer-code">
+                  Use code <strong>{offer.code}</strong> at checkout
+                </p>
+                <button onClick={() => navigate(eligible ? "/checkout" : "/menu")}>
+                  {eligible ? "Continue to Checkout" : "Explore the Menu"}
+                </button>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

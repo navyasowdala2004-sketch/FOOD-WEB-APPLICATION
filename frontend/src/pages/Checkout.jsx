@@ -1,6 +1,7 @@
 import { useCart } from "../context/CartContext";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { foodOffers, getOfferDiscount } from "../data/offers";
 
 function Checkout() {
   const { cartItems } = useCart();
@@ -29,17 +30,20 @@ function Checkout() {
       return;
     }
 
-    let discountAmount = 0;
+    const offer = foodOffers.find(
+      (availableOffer) => availableOffer.code === couponCode
+    );
 
-    if (couponCode === "FOOD10") {
-      discountAmount = totalPrice * 0.1;
-    } else if (couponCode === "FOOD20") {
-      discountAmount = totalPrice * 0.2;
-    } else if (couponCode === "FIRST50") {
-      discountAmount = 50;
+    if (!offer || totalPrice < offer.minimumFoodSubtotal) {
+      alert(
+        offer
+          ? `${couponCode} requires a food subtotal of at least ₹${offer.minimumFoodSubtotal}.`
+          : "This offer code is not valid."
+      );
+      return;
     }
 
-    setDiscount(discountAmount);
+    setDiscount(getOfferDiscount(offer, totalPrice));
     setAppliedCoupon(couponCode);
   };
 
@@ -125,35 +129,26 @@ function Checkout() {
         Subtotal: ₹{totalPrice}
       </h3>
 
-      <h3>Available Coupons</h3>
+      <h3>Food subtotal offers</h3>
 
       <div className="coupon-list">
-        <button
-          onClick={() =>
-            applyCoupon("FOOD10")
-          }
-          disabled={appliedCoupon}
-        >
-          FOOD10 - 10% OFF
-        </button>
+        {foodOffers.map((offer) => {
+          const eligible = totalPrice >= offer.minimumFoodSubtotal;
 
-        <button
-          onClick={() =>
-            applyCoupon("FOOD20")
-          }
-          disabled={appliedCoupon}
-        >
-          FOOD20 - 20% OFF
-        </button>
-
-        <button
-          onClick={() =>
-            applyCoupon("FIRST50")
-          }
-          disabled={appliedCoupon}
-        >
-          FIRST50 - ₹50 OFF
-        </button>
+          return (
+            <button
+              key={offer.code}
+              onClick={() => applyCoupon(offer.code)}
+              disabled={Boolean(appliedCoupon) || !eligible}
+            >
+              {offer.code} -{" "}
+              {offer.discountPercent
+                ? `${offer.discountPercent}% OFF`
+                : `₹${offer.discountAmount} OFF`}
+              {" "}on ₹{offer.minimumFoodSubtotal}+ food subtotal
+            </button>
+          );
+        })}
       </div>
 
       {appliedCoupon && (

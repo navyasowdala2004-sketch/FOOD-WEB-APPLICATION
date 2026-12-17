@@ -3,33 +3,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import SearchBar from "../components/SearchBar";
 import FoodCard from "../components/FoodCard";
-
-const popularFoods = [
-  {
-    id: 1,
-    name: "Cheese Burger",
-    description: "Delicious burger",
-    price: 149,
-    image:
-      "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500",
-  },
-  {
-    id: 2,
-    name: "Veg Pizza",
-    description: "Hot Pizza",
-    price: 249,
-    image:
-      "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500",
-  },
-  {
-    id: 3,
-    name: "Chicken Biryani",
-    description: "Spicy Biryani",
-    price: 299,
-    image:
-      "https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=500",
-  },
-];
+import { featuredFoods } from "../data/featuredFoods";
+import { foodOffers } from "../data/offers";
 
 function Home() {
   console.log("Home page loaded");
@@ -70,17 +45,14 @@ function Home() {
         <h2>Today's Offers</h2>
 
         <div className="offer-list">
-          <div className="offer-card">
-            🎉 Use FOOD10 and get 10% OFF
-          </div>
-
-          <div className="offer-card">
-            🍕 Use FOOD20 and get 20% OFF
-          </div>
-
-          <div className="offer-card">
-            🎁 First Order? Use FIRST50
-          </div>
+          {foodOffers.map((offer) => (
+            <div className="offer-card home-offer-card" key={offer.code}>
+              <span className="home-offer-tag">{offer.code}</span>
+              <h3>{offer.title}</h3>
+              <p>{offer.description}</p>
+              <p>On food orders of ₹{offer.minimumFoodSubtotal} or more</p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -89,7 +61,7 @@ function Home() {
         <h2>Popular Foods</h2>
 
         <div className="food-container home-food-container">
-          {popularFoods.map((food) => (
+          {featuredFoods.map((food) => (
             <FoodCard
               key={food.id}
               food={food}
