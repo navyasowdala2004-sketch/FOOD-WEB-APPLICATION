@@ -2,9 +2,13 @@
 import { useCart } from "../context/CartContext";
 
 function FoodCard({ food, className = "" }) {
-  const { addToCart } = useCart();
+  const { cartItems, addToCart } = useCart();
 
   const isMenuCard = className.includes("menu-food-card");
+  const foodId = food._id || food.id;
+  const isInCart = cartItems.some(
+    (item) => (item._id || item.id) === foodId
+  );
 
   return (
     <div className={`food-card ${className}`}>
@@ -22,7 +26,7 @@ function FoodCard({ food, className = "" }) {
         <h4>₹{food.price}</h4>
 
         <button onClick={() => addToCart(food)}>
-          Add To Cart
+          {isInCart ? "Added to Cart" : "Add to Cart"}
         </button>
       </div>
     </div>

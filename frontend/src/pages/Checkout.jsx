@@ -62,11 +62,13 @@ function Checkout() {
   }
 
   const newOrder = {
+    id: crypto.randomUUID(),
     userEmail: currentUser,
     items: cartItems,
     total: finalAmount,
     paymentMethod,
     paymentStatus: "Pending",
+    status: "Preparing",
     coupon: appliedCoupon,
     discount,
     date: new Date().toLocaleString(),

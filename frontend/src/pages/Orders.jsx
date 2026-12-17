@@ -1,10 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 
 function Orders() {
-  const [orders, setOrders] =
-    useState([]);
-
-  useEffect(() => {
+  const [orders] = useState(() => {
     const currentUser =
       localStorage.getItem(
         "currentUser"
@@ -15,15 +13,15 @@ function Orders() {
         localStorage.getItem("orders")
       ) || [];
 
-    const userOrders =
-      allOrders.filter(
-        (order) =>
-          order.userEmail ===
-          currentUser
+    return allOrders
+      .map((order, index) => ({
+        ...order,
+        trackingId: order.id || `legacy-${index}`,
+      }))
+      .filter(
+        (order) => order.userEmail === currentUser
       );
-
-    setOrders(userOrders);
-  }, []);
+  });
 
   return (
     <div className="orders-container">
@@ -83,8 +81,16 @@ function Orders() {
 
               <p>
                 Status:
-                Delivered
+                {" "}
+                {order.status || "Delivered"}
               </p>
+
+              <Link
+                className="track-order-link"
+                to={`/track/${encodeURIComponent(order.trackingId)}`}
+              >
+                Track Order
+              </Link>
             </div>
           )
         )

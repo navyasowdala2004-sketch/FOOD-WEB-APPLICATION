@@ -688,6 +688,121 @@ h1, h2, h3, h4, h5, h6 {
   cursor: pointer;
 }
 
+.track-order-link {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: var(--primary);
+  color: white;
+  text-decoration: none;
+}
+
+.track-order-page {
+  min-height: 60vh;
+  padding: 40px 20px;
+}
+
+.track-order-card {
+  width: min(100%, 760px);
+  margin: 20px auto;
+  padding: 28px;
+  border-radius: 12px;
+  background: white;
+  box-shadow: var(--shadow);
+}
+
+.track-order-card h1 {
+  margin-bottom: 12px;
+}
+
+.track-order-id,
+.track-order-status {
+  margin: 8px 0;
+}
+
+.track-order-back {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: var(--primary);
+}
+
+.tracking-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 30px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tracking-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  text-align: center;
+  font-size: 14px;
+}
+
+.tracking-step-marker {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: white;
+}
+
+.tracking-step.is-complete {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.tracking-step.is-complete .tracking-step-marker {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: white;
+}
+
+.tracking-order-details {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.tracking-order-details h2 {
+  margin-bottom: 12px;
+}
+
+.tracking-order-details p {
+  margin: 8px 0;
+}
+
+.track-order-cancelled {
+  margin: 24px 0;
+  color: #b42318;
+  font-weight: 600;
+}
+
+.tracking-refresh-note {
+  margin-top: 20px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .track-order-card {
+    padding: 20px 16px;
+  }
+
+  .tracking-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* ADMIN */
 
 .admin-container {
