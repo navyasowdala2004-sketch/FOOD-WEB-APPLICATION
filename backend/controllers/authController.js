@@ -2,7 +2,25 @@ const User = require("../models/User");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
-const ADMIN_LOGIN_CODE = process.env.ADMIN_LOGIN_CODE || "ADMIN123";
+const validateAdminCode = (res, submittedCode) => {
+  const configuredCode = process.env.ADMIN_LOGIN_CODE;
+
+  if (!configuredCode) {
+    res.status(503).json({
+      message: "Admin authentication is not configured.",
+    });
+    return false;
+  }
+
+  if (!submittedCode || submittedCode !== configuredCode) {
+    res.status(401).json({
+      message: "Invalid admin access code.",
+    });
+    return false;
+  }
+
+  return true;
+};
 
 // REGISTER USER
 const registerUser = async (req, res) => {
@@ -49,7 +67,7 @@ const registerUser = async (req, res) => {
 // LOGIN USER
 const loginUser = async (req, res) => {
   try {
-    const { email, password, adminCode } = req.body;
+    const { email, password } = req.body;
 
     const user = await User.findOne({ email });
 
@@ -71,11 +89,9 @@ const loginUser = async (req, res) => {
     }
 
     if (user.role === "admin") {
-      if (!adminCode || adminCode.toLowerCase() !== ADMIN_LOGIN_CODE.toLowerCase()) {
-        return res.status(401).json({
-          message: "Invalid admin access code.",
-        });
-      }
+      return res.status(403).json({
+        message: "Use the admin login page for this account.",
+      });
     }
 
     const token = jwt.sign(
@@ -109,10 +125,8 @@ const loginAdmin = async (req, res) => {
   try {
     const { email, password, adminCode } = req.body;
 
-    if (!adminCode || adminCode.toLowerCase() !== ADMIN_LOGIN_CODE.toLowerCase()) {
-      return res.status(401).json({
-        message: "Invalid admin access code.",
-      });
+    if (!validateAdminCode(res, adminCode)) {
+      return;
     }
 
     const user = await User.findOne({ email });
@@ -171,10 +185,8 @@ const registerAdmin = async (req, res) => {
   try {
     const { name, email, password, adminCode } = req.body;
 
-    if (!adminCode || adminCode.toLowerCase() !== ADMIN_LOGIN_CODE.toLowerCase()) {
-      return res.status(401).json({
-        message: "Invalid admin access code.",
-      });
+    if (!validateAdminCode(res, adminCode)) {
+      return;
     }
 
     const userExists = await User.findOne({ email });

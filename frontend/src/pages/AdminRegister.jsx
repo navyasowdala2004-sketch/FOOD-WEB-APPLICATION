@@ -73,7 +73,7 @@ const AdminRegister = () => {
           required
         />
         <input
-          type="text"
+          type="password"
           name="adminCode"
           placeholder="Admin Access Code"
           value={formData.adminCode}

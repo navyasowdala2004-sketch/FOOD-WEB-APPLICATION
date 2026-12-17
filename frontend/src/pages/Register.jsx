@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { registerUser } from "../services/authService";
 
 const Register = () => {
@@ -63,6 +64,11 @@ const Register = () => {
 
         <button type="submit">Register</button>
       </form>
+      <div className="auth-switch">
+        <p>
+          Already registered? <Link to="/login">Login here</Link>
+        </p>
+      </div>
     </div>
   );
 };
